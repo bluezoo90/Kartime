@@ -1,545 +1,862 @@
 <!DOCTYPE html>
-
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>KartTime</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0a0a0c; --surface: #111116; --surface2: #1a1a22;
-    --border: #2a2a3a; --accent: #e8ff00; --accent2: #ff4444;
-    --accent3: #00d4ff; --text: #f0f0f0; --muted: #666680; --green: #00ff88;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); font-family: 'Barlow Condensed', sans-serif; min-height: 100dvh; overflow-x: hidden; }
-
-#setup-screen {
-min-height: 100dvh; display: flex; flex-direction: column;
-align-items: center; justify-content: center; padding: 2rem; gap: 2rem;
-background: radial-gradient(ellipse at 50% 0%, #1a1a2e 0%, var(–bg) 70%);
-}
-.logo { text-align: center; }
-.logo h1 {
-font-family: ‘Orbitron’, monospace; font-size: clamp(2.5rem,8vw,4rem);
-font-weight: 900; color: var(–accent); letter-spacing: 0.1em;
-text-shadow: 0 0 40px rgba(232,255,0,0.4);
-}
-.logo p { color: var(–muted); font-size: 0.9rem; letter-spacing: 0.3em; text-transform: uppercase; margin-top: 0.3rem; }
-.setup-card { background: var(–surface); border: 1px solid var(–border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 480px; }
-.setup-card h2 { font-family: ‘Orbitron’, monospace; font-size: 0.75rem; color: var(–muted); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 1.5rem; }
-.connected-badge { background: rgba(0,255,136,0.08); border: 1px solid rgba(0,255,136,0.25); border-radius: 8px; color: var(–green); font-size: 0.8rem; padding: 0.6rem 1rem; text-align: center; letter-spacing: 0.1em; margin-bottom: 1.2rem; }
-.mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-.mode-btn {
-background: var(–surface2); border: 2px solid var(–border); border-radius: 10px;
-color: var(–muted); cursor: pointer; font-family: ‘Orbitron’, monospace;
-font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
-padding: 1rem 0.5rem; text-align: center; text-transform: uppercase; transition: all 0.2s;
-}
-.mode-btn .icon { font-size: 1.8rem; display: block; margin-bottom: 0.4rem; }
-.mode-btn.active { background: rgba(232,255,0,0.08); border-color: var(–accent); color: var(–accent); }
-.btn-primary {
-width: 100%; background: var(–accent); border: none; border-radius: 10px;
-color: #000; cursor: pointer; font-family: ‘Orbitron’, monospace;
-font-size: 0.9rem; font-weight: 700; letter-spacing: 0.1em;
-padding: 1rem; text-transform: uppercase; transition: all 0.15s; margin-top: 0.5rem;
-}
-.btn-primary:active { transform: scale(0.97); opacity: 0.9; }
-.btn-secondary {
-flex: 1; background: var(–surface2); border: 1px solid var(–border); border-radius: 10px;
-color: var(–muted); cursor: pointer; font-family: ‘Barlow Condensed’, sans-serif;
-font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em;
-padding: 0.75rem; text-transform: uppercase; transition: all 0.15s;
-}
-.btn-secondary:active { opacity: 0.7; }
-.btn-secondary.danger { border-color: rgba(255,68,68,0.4); color: var(–accent2); }
-
-/* TRANSPONDER */
-#transponder-screen { display: none; min-height: 100dvh; flex-direction: column; background: var(–bg); }
-.tp-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem 0.5rem; border-bottom: 1px solid var(–border); }
-.tp-header .driver-name { font-family: ‘Orbitron’, monospace; font-size: 0.8rem; color: var(–accent); letter-spacing: 0.15em; }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(–muted); display: inline-block; margin-right: 0.4rem; }
-.status-dot.connected { background: var(–green); box-shadow: 0 0 6px var(–green); }
-.status-label { font-size: 0.7rem; color: var(–muted); letter-spacing: 0.1em; }
-.lap-num-badge { background: var(–surface2); border: 1px solid var(–border); border-radius: 20px; font-family: ‘Orbitron’, monospace; font-size: 0.65rem; color: var(–muted); padding: 0.3rem 0.7rem; letter-spacing: 0.1em; }
-.main-timer { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 1.5rem; gap: 0.5rem; }
-.timer-label { font-size: 0.7rem; letter-spacing: 0.4em; color: var(–muted); text-transform: uppercase; }
-.timer-display { font-family: ‘Orbitron’, monospace; font-size: clamp(3.5rem,15vw,6rem); font-weight: 900; color: var(–text); letter-spacing: 0.05em; line-height: 1; }
-.split-row { display: flex; gap: 1.5rem; margin-top: 0.5rem; }
-.split-item { text-align: center; }
-.split-item .s-label { font-size: 0.65rem; color: var(–muted); letter-spacing: 0.2em; text-transform: uppercase; }
-.split-item .s-val { font-family: ‘Share Tech Mono’, monospace; font-size: 1.3rem; color: var(–text); margin-top: 0.1rem; }
-.split-item .s-val.best { color: var(–green); }
-.gps-bar { background: var(–surface); border-top: 1px solid var(–border); border-bottom: 1px solid var(–border); padding: 0.5rem 1.2rem; display: flex; align-items: center; gap: 0.6rem; font-size: 0.75rem; color: var(–muted); }
-.gps-status { flex: 1; }
-.gps-toggle { background: var(–surface2); border: 1px solid var(–border); border-radius: 6px; color: var(–muted); cursor: pointer; font-family: ‘Barlow Condensed’, sans-serif; font-size: 0.7rem; letter-spacing: 0.1em; padding: 0.3rem 0.6rem; text-transform: uppercase; }
-.gps-toggle.active { border-color: var(–accent3); color: var(–accent3); }
-.lap-list { padding: 0 1.2rem; overflow-y: auto; max-height: 180px; margin-bottom: 0.5rem; }
-.lap-row { display: flex; align-items: center; border-bottom: 1px solid var(–border); padding: 0.5rem 0; gap: 0.5rem; }
-.lap-row:last-child { border-bottom: none; }
-.lap-row .lr-num { font-size: 0.7rem; color: var(–muted); width: 2rem; font-family: ‘Share Tech Mono’, monospace; }
-.lap-row .lr-time { font-family: ‘Share Tech Mono’, monospace; font-size: 1.05rem; flex: 1; }
-.lap-row .lr-badge { font-size: 0.6rem; padding: 0.15rem 0.4rem; border-radius: 4px; letter-spacing: 0.1em; text-transform: uppercase; }
-.lr-badge.best { background: rgba(0,255,136,0.15); color: var(–green); }
-.lr-badge.slow { background: rgba(255,68,68,0.12); color: var(–accent2); }
-.lap-btn-wrap { padding: 1.2rem 1.5rem 2rem; }
-.lap-btn {
-width: 100%; background: var(–accent); border: none; border-radius: 16px;
-color: #000; cursor: pointer; font-family: ‘Orbitron’, monospace;
-font-size: 1.4rem; font-weight: 900; letter-spacing: 0.15em; padding: 1.4rem;
-text-transform: uppercase; transition: all 0.1s;
-box-shadow: 0 4px 30px rgba(232,255,0,0.25); position: relative; overflow: hidden;
-}
-.lap-btn:active { transform: scale(0.97); }
-.lap-btn.flash::after { content: ‘’; position: absolute; inset: 0; background: white; opacity: 0.4; animation: flashOut 0.3s forwards; }
-@keyframes flashOut { to { opacity: 0; } }
-.lap-btn-row { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
-
-/* PIT BOARD */
-#pitboard-screen {
-display: none; min-height: 100dvh; flex-direction: column; background: var(–bg);
-background-image: radial-gradient(ellipse at 20% 80%, rgba(232,255,0,0.04) 0%, transparent 50%),
-radial-gradient(ellipse at 80% 20%, rgba(0,212,255,0.04) 0%, transparent 50%);
-}
-.pb-header { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2rem; border-bottom: 1px solid var(–border); }
-.pb-logo { font-family: ‘Orbitron’, monospace; font-size: 1.1rem; font-weight: 900; color: var(–accent); letter-spacing: 0.2em; }
-.pb-session-info { font-size: 0.75rem; color: var(–muted); letter-spacing: 0.15em; text-transform: uppercase; text-align: right; }
-.pb-driver-selector { display: flex; gap: 0.5rem; padding: 0.8rem 2rem; overflow-x: auto; border-bottom: 1px solid var(–border); }
-.driver-pill { background: var(–surface2); border: 2px solid var(–border); border-radius: 20px; color: var(–muted); cursor: pointer; font-family: ‘Barlow Condensed’, sans-serif; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; padding: 0.4rem 1rem; white-space: nowrap; text-transform: uppercase; transition: all 0.2s; flex-shrink: 0; }
-.driver-pill.active { background: rgba(232,255,0,0.1); border-color: var(–accent); color: var(–accent); }
-.pb-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(–border); overflow: hidden; }
-.pb-cell { background: var(–bg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; gap: 0.5rem; }
-.pb-cell.featured { grid-column: span 2; background: var(–surface); }
-.pb-cell-label { font-size: 0.7rem; letter-spacing: 0.4em; color: var(–muted); text-transform: uppercase; }
-.pb-cell-value { font-family: ‘Orbitron’, monospace; font-weight: 900; line-height: 1; text-align: center; }
-.pb-cell-value.huge { font-size: clamp(3rem,9vw,7rem); }
-.pb-cell-value.large { font-size: clamp(2rem,5vw,4rem); }
-.pb-cell-value.medium { font-size: clamp(1.5rem,3.5vw,2.8rem); }
-.pb-cell-value.green { color: var(–green); text-shadow: 0 0 20px rgba(0,255,136,0.3); }
-.pb-cell-value.yellow { color: var(–accent); text-shadow: 0 0 20px rgba(232,255,0,0.3); }
-.pb-cell-value.red { color: var(–accent2); }
-.pb-cell-value.cyan { color: var(–accent3); }
-.pb-lap-list { background: var(–bg); padding: 1rem 2rem; border-top: 1px solid var(–border); display: flex; gap: 0.6rem; overflow-x: auto; align-items: center; }
-.pb-lap-chip { background: var(–surface2); border: 1px solid var(–border); border-radius: 6px; padding: 0.4rem 0.7rem; font-family: ‘Share Tech Mono’, monospace; font-size: 0.8rem; white-space: nowrap; flex-shrink: 0; color: var(–muted); }
-.pb-lap-chip.best { border-color: var(–green); color: var(–green); background: rgba(0,255,136,0.06); }
-.pb-lap-chip .chip-lap { font-size: 0.6rem; display: block; margin-bottom: 0.1rem; color: var(–muted); }
-.pb-lap-chip.best .chip-lap { color: var(–green); opacity: 0.7; }
-.pb-controls { display: flex; gap: 0.75rem; padding: 0.75rem 2rem; border-top: 1px solid var(–border); background: var(–surface); }
-.pb-controls .btn-secondary { flex: none; padding: 0.6rem 1.2rem; font-size: 0.8rem; }
-@keyframes lapFlash { 0% { background: rgba(232,255,0,0.12); } 100% { background: var(–surface); } }
-.lap-flash { animation: lapFlash 0.6s ease-out; }
-
-.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 2rem; }
-.overlay-card { background: var(–surface); border: 1px solid var(–border); border-radius: 16px; padding: 2rem; max-width: 380px; text-align: center; }
-.overlay-card h3 { font-family: ‘Orbitron’, monospace; font-size: 1rem; margin-bottom: 0.75rem; color: var(–accent3); }
-.overlay-card p { font-size: 0.9rem; color: var(–muted); line-height: 1.5; margin-bottom: 1.2rem; }
-.btn-deny { background: transparent !important; border: 1px solid var(–border) !important; color: var(–muted) !important; margin-top: 0.5rem; }
-#toast { position: fixed; bottom: 5rem; left: 50%; transform: translateX(-50%) translateY(1rem); background: var(–surface2); border: 1px solid var(–border); border-radius: 8px; color: var(–text); font-family: ‘Barlow Condensed’, sans-serif; font-size: 0.85rem; letter-spacing: 0.1em; padding: 0.6rem 1.2rem; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 200; white-space: nowrap; }
-#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.hidden { display: none !important; }
-</style>
-
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4efe7">
+  <style>
+    :root {
+      --ink: #16263d;
+      --ink-soft: #526074;
+      --paper: #f4efe7;
+      --paper-light: #fbf8f3;
+      --white: #ffffff;
+      --sage: #9eae9b;
+      --sage-dark: #71836f;
+      --blue: #9cafc7;
+      --blue-dark: #667d99;
+      --clay: #d7a88e;
+      --clay-dark: #a66f55;
+      --gold: #c8a56c;
+      --line: rgba(22, 38, 61, 0.11);
+      --shadow: 0 18px 50px rgba(28, 39, 54, 0.12);
+      --shadow-soft: 0 8px 24px rgba(28, 39, 54, 0.09);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--paper); }
+    body {
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    .app {
+      width: min(720px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 18px max(42px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 100% 0%, rgba(156, 175, 199, 0.28), transparent 34%),
+        radial-gradient(circle at 0% 30%, rgba(158, 174, 155, 0.16), transparent 28%),
+        var(--paper);
+    }
+    .brand { margin: 2px 2px 22px; }
+    .eyebrow {
+      margin-bottom: 7px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(42px, 10vw, 62px);
+      font-weight: 500;
+      line-height: 0.95;
+      letter-spacing: -0.045em;
+    }
+    .brand-subtitle {
+      margin: 15px 0 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      padding: 25px;
+      color: var(--white);
+      background: linear-gradient(145deg, #1a2b44, #253b5c);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -55px;
+      bottom: -70px;
+      width: 170px;
+      height: 170px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 24px rgba(255,255,255,0.025), 0 0 0 48px rgba(255,255,255,0.018);
+    }
+    .hero-label {
+      position: relative;
+      z-index: 1;
+      color: rgba(255,255,255,0.66);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .hero-value {
+      position: relative;
+      z-index: 1;
+      margin-top: 9px;
+      font-size: 30px;
+      font-weight: 760;
+      letter-spacing: -0.035em;
+    }
+    .hero-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 18px;
+      color: rgba(255,255,255,0.78);
+      font-size: 13px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .summary-card {
+      padding: 17px 12px 15px;
+      text-align: center;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.72);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+    .summary-card strong { display: block; font-size: 22px; line-height: 1; }
+    .summary-card span {
+      display: block;
+      margin-top: 7px;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 3px 13px;
+    }
+    .section-heading h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+    .section-heading span { color: var(--ink-soft); font-size: 12px; }
+    .primary-actions {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 11px;
+    }
+    .action-card {
+      min-height: 122px;
+      padding: 17px;
+      color: var(--ink);
+      border: 0;
+      border-radius: 27px;
+      box-shadow: var(--shadow-soft);
+      text-align: left;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .action-card:active {
+      transform: scale(0.965);
+      box-shadow: 0 5px 14px rgba(28, 39, 54, 0.08);
+    }
+    .action-card .icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      margin-bottom: 18px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 14px;
+      font-size: 21px;
+    }
+    .action-card strong { display: block; font-size: 17px; line-height: 1.1; }
+    .action-card small {
+      display: block;
+      margin-top: 5px;
+      color: rgba(22,38,61,0.62);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .bottle-action { background: linear-gradient(145deg, #d9e3ee, var(--blue)); }
+    .diaper-action { background: linear-gradient(145deg, #e4e9df, var(--sage)); }
+    .sleep-action { background: linear-gradient(145deg, #ead8cd, var(--clay)); }
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .secondary-action {
+      min-height: 78px;
+      padding: 11px 6px;
+      color: var(--ink);
+      background: rgba(255,255,255,0.68);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .secondary-action span { display: block; margin-bottom: 7px; font-size: 20px; }
+    .timeline {
+      padding: 5px 18px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(255,255,255,0.78);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 13px;
+      padding: 17px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .timeline-item:last-child { border-bottom: 0; }
+    .timeline-time { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+    .timeline-title { font-size: 15px; font-weight: 780; }
+    .timeline-notes { margin-top: 5px; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+    .empty { padding: 30px 10px; color: var(--ink-soft); text-align: center; font-size: 14px; }
+    .footer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .footer-button {
+      min-height: 50px;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      font-weight: 750;
+    }
+    .footer-button.danger { color: #9c4f45; }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(15, 25, 40, 0.38);
+      backdrop-filter: blur(5px);
+    }
+    .sheet-backdrop.visible { display: flex; animation: fadeIn 0.18s ease; }
+    .bottom-sheet {
+      width: min(680px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 10px 18px max(22px, env(safe-area-inset-bottom));
+      background: var(--paper-light);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,0.26);
+      animation: slideUp 0.22s ease;
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      margin: 1px auto 17px;
+      background: rgba(22,38,61,0.18);
+      border-radius: 999px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 29px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+    .sheet-subtitle { margin: 7px 0 0; color: var(--ink-soft); font-size: 13px; }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 20px;
+    }
+    .choice-button {
+      min-height: 64px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      font-size: 17px;
+      font-weight: 780;
+    }
+    .choice-button:active { transform: scale(0.97); }
+    .diaper-grid { grid-template-columns: 1fr; }
+    .diaper-grid .choice-button { min-height: 68px; text-align: left; padding: 0 18px; }
+    .field {
+      width: 100%;
+      margin-top: 11px;
+      padding: 15px 16px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      outline: none;
+    }
+    .field:focus {
+      border-color: var(--blue-dark);
+      box-shadow: 0 0 0 3px rgba(102,125,153,0.13);
+    }
+    .save-button {
+      width: 100%;
+      min-height: 56px;
+      margin-top: 12px;
+      color: var(--white);
+      background: var(--ink);
+      border: 0;
+      border-radius: 18px;
+      font-weight: 800;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 200;
+      width: min(90%, 500px);
+      padding: 14px 18px;
+      color: var(--white);
+      background: rgba(22,38,61,0.96);
+      border-radius: 17px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+      text-align: center;
+      transform: translateX(-50%);
+      animation: toastIn 0.2s ease;
+    }
+    .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    @media (max-width: 500px) {
+      .primary-actions { grid-template-columns: 1fr 1fr; }
+      .bottle-action { grid-column: 1 / -1; min-height: 108px; }
+      .secondary-actions { grid-template-columns: repeat(2, 1fr); }
+      .summary { gap: 8px; }
+      .summary-card { padding-left: 7px; padding-right: 7px; }
+    }
+  </style>
 </head>
 <body>
+  <main class="app">
+    <header class="brand">
+      <div class="eyebrow">Daily care</div>
+      <h1 id="babyName">Tucker</h1>
+      <p id="brandSubtitle" class="brand-subtitle">Loading today&rsquo;s activity&hellip;</p>
+    </header>
 
-<!-- SETUP -->
+    <section class="hero-card">
+      <div class="hero-label">Last bottle</div>
+      <div id="lastBottleHero" class="hero-value">No bottle logged</div>
+      <div class="hero-meta">
+        <span id="lastDiaperHero">No diaper logged</span>
+        <span id="sleepHero">No sleep logged</span>
+      </div>
+    </section>
 
-<div id="setup-screen">
-  <div class="logo">
-    <h1>KARTTIME</h1>
-    <p>Backyard Racing Telemetry</p>
-  </div>
-  <div class="setup-card">
-    <div class="connected-badge">✓ Firebase Connected — karttime-61665</div>
-    <h2>Drivers</h2>
-    <div id="driver-list" style="margin-bottom:0.75rem;"></div>
-    <div style="display:flex;gap:0.5rem;">
-      <input type="text" id="new-driver" placeholder="Driver name"
-        style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow Condensed',sans-serif;font-size:1rem;padding:0.6rem 0.8rem;outline:none;">
-      <button class="btn-primary" style="width:auto;padding:0.6rem 1rem;margin-top:0;font-size:0.75rem;" onclick="addDriver()">+ Add</button>
+    <section class="summary">
+      <div class="summary-card">
+        <strong id="ounceTotal">0</strong>
+        <span>Ounces</span>
+      </div>
+      <div class="summary-card">
+        <strong id="diaperTotal">0</strong>
+        <span>Diapers</span>
+      </div>
+      <div class="summary-card">
+        <strong id="sleepTotal">0m</strong>
+        <span>Sleep</span>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Log care</h2>
+      <span>Tap once to begin</span>
     </div>
-  </div>
-  <div class="setup-card">
-    <h2>This Device</h2>
-    <div class="mode-btns">
-      <button class="mode-btn active" id="mode-tp" onclick="selectMode('transponder')">
-        <span class="icon">📱</span>Transponder<br><span style="font-size:0.55rem;color:var(--muted)">iPhone — on the kart</span>
+
+    <section class="primary-actions">
+      <button class="action-card bottle-action" type="button" onclick="openBottleSheet()">
+        <span class="icon">🍼</span>
+        <strong>Bottle</strong>
+        <small>Log ounces</small>
       </button>
-      <button class="mode-btn" id="mode-pb" onclick="selectMode('pitboard')">
-        <span class="icon">🏁</span>Pit Board<br><span style="font-size:0.55rem;color:var(--muted)">iPad — trackside</span>
+      <button class="action-card diaper-action" type="button" onclick="openDiaperSheet()">
+        <span class="icon">&#9676;</span>
+        <strong>Diaper</strong>
+        <small>Wet, dirty, or mixed</small>
       </button>
+      <button class="action-card sleep-action" type="button" onclick="handleSleepAction()">
+        <span class="icon" id="sleepIcon">&#9789;</span>
+        <strong id="sleepActionTitle">Sleep</strong>
+        <small id="sleepActionSubtitle">Start a sleep session</small>
+      </button>
+    </section>
+
+    <section class="secondary-actions">
+      <button class="secondary-action" type="button" onclick="openDetailSheet('Medicine', '', '')">
+        <span>&#10010;</span>
+        Medicine
+      </button>
+      <button class="secondary-action" type="button" onclick="openDetailSheet('Temperature', '°F', 'Temperature')">
+        <span>&deg;</span>
+        Temperature
+      </button>
+      <button class="secondary-action" type="button" onclick="openDetailSheet('Weight', 'lb', 'Weight')">
+        <span>&#9057;</span>
+        Weight
+      </button>
+      <button class="secondary-action" type="button" onclick="openDetailSheet('Note', '', '')">
+        <span>&#9998;</span>
+        Note
+      </button>
+    </section>
+
+    <div class="section-heading">
+      <h2>Today</h2>
+      <span id="todayLabel"></span>
     </div>
+
+    <section id="timeline" class="timeline">
+      <div class="empty">Nothing logged yet.</div>
+    </section>
+
+    <section class="footer-actions">
+      <button class="footer-button" type="button" onclick="refreshFromServer()">Refresh</button>
+      <button class="footer-button danger" type="button" onclick="undoLastEvent()">Undo last</button>
+    </section>
+  </main>
+
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="handleBackdropClick(event)">
+    <section id="bottomSheet" class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div id="sheetContent"></div>
+    </section>
   </div>
-  <div style="width:100%;max-width:480px;">
-    <button class="btn-primary" onclick="launch()">LAUNCH →</button>
-  </div>
-</div>
 
-<!-- TRANSPONDER -->
+  <div id="toast" class="toast hidden"></div>
 
-<div id="transponder-screen">
-  <div class="tp-header">
-    <div><span class="status-dot" id="tp-dot"></span><span class="status-label" id="tp-status">Connecting…</span></div>
-    <div class="driver-name" id="tp-driver">—</div>
-    <div class="lap-num-badge">LAP <span id="tp-lap-num">1</span></div>
-  </div>
-  <div class="gps-bar">
-    <span style="font-size:1rem;">📍</span>
-    <span class="gps-status" id="gps-status-text">GPS not active</span>
-    <button class="gps-toggle" id="gps-toggle-btn" onclick="toggleGPS()">Enable GPS</button>
-  </div>
-  <div class="main-timer">
-    <div class="timer-label">Current Lap</div>
-    <div class="timer-display" id="tp-current-time">0:00.000</div>
-    <div class="split-row">
-      <div class="split-item"><div class="s-label">Last Lap</div><div class="s-val" id="tp-last-lap">—</div></div>
-      <div class="split-item"><div class="s-label">Best Lap</div><div class="s-val best" id="tp-best-lap">—</div></div>
-      <div class="split-item"><div class="s-label">Laps</div><div class="s-val" id="tp-laps-done">0</div></div>
-    </div>
-  </div>
-  <div class="lap-list" id="tp-lap-list"></div>
-  <div class="lap-btn-wrap">
-    <button class="lap-btn" id="lap-btn" onclick="recordLap()">LAP</button>
-    <div class="lap-btn-row">
-      <button class="btn-secondary" onclick="selectDriverTP()">Change Driver</button>
-      <button class="btn-secondary danger" onclick="resetSession()">Reset</button>
-    </div>
-  </div>
-</div>
+  <script>
+    let appData = {
+      settings: {
+        babyName: "Tucker",
+        bottleUnit: "oz"
+      },
+      summary: {
+        wet: 0,
+        dirty: 0,
+        mixed: 0,
+        diaperTotal: 0,
+        bottles: 0,
+        ounces: 0,
+        sleepMinutes: 0,
+        sleeping: false,
+        lastBottleText: "No bottle logged yet",
+        lastDiaperText: "No diaper logged yet"
+      },
+      recent: []
+    };
 
-<!-- PIT BOARD -->
+    let savingCount = 0;
 
-<div id="pitboard-screen">
-  <div class="pb-header">
-    <div class="pb-logo">KARTTIME</div>
-    <div class="pb-session-info">
-      <span class="status-dot" id="pb-dot"></span><span id="pb-status">Connecting…</span><br>
-      Session: <span id="pb-session-time">0:00</span>
-    </div>
-  </div>
-  <div class="pb-driver-selector" id="pb-driver-pills"></div>
-  <div class="pb-main">
-    <div class="pb-cell featured" id="pb-featured">
-      <div class="pb-cell-label">Current Lap</div>
-      <div class="pb-cell-value huge yellow" id="pb-current">0:00.000</div>
-    </div>
-    <div class="pb-cell">
-      <div class="pb-cell-label">Lap</div>
-      <div class="pb-cell-value large cyan" id="pb-lap-num">1</div>
-    </div>
-    <div class="pb-cell">
-      <div class="pb-cell-label">Last Lap</div>
-      <div class="pb-cell-value medium" id="pb-last">—</div>
-    </div>
-    <div class="pb-cell">
-      <div class="pb-cell-label">Best Lap</div>
-      <div class="pb-cell-value medium green" id="pb-best">—</div>
-    </div>
-    <div class="pb-cell">
-      <div class="pb-cell-label">Driver</div>
-      <div class="pb-cell-value medium yellow" id="pb-driver-name" style="font-size:clamp(1rem,3vw,2rem);">—</div>
-    </div>
-  </div>
-  <div class="pb-lap-list" id="pb-lap-chips">
-    <span style="font-size:0.75rem;color:var(--muted);letter-spacing:0.1em;">No laps yet</span>
-  </div>
-  <div class="pb-controls">
-    <button class="btn-secondary" onclick="pbManualLap()">+ Manual Lap</button>
-    <button class="btn-secondary" onclick="pbSelectDriver()">Driver</button>
-    <button class="btn-secondary danger" onclick="resetSession()">Reset</button>
-    <button class="btn-secondary" onclick="goSetup()" style="margin-left:auto;">⚙ Setup</button>
-  </div>
-</div>
+    function refreshFromServer() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          appData = data;
+          renderApp();
+          saveLocalSnapshot();
+        })
+        .withFailureHandler(function(error) {
+          showError(error);
+        })
+        .getAppData();
+    }
 
-<!-- GPS OVERLAY -->
+    function renderApp() {
+      const settings = appData.settings;
+      const summary = appData.summary;
 
-<div class="overlay hidden" id="gps-overlay">
-  <div class="overlay-card">
-    <h3>Set GPS Finish Line</h3>
-    <p>Stand at your start/finish line with the iPhone, then tap Set. The app will automatically trigger a lap each time you cross that point (within ~8 metres).</p>
-    <button class="btn-primary" onclick="setGPSFinishLine()">Set Finish Line Here</button>
-    <button class="btn-primary btn-deny" onclick="closeGPSOverlay()">Cancel</button>
-  </div>
-</div>
+      document.getElementById("babyName").textContent = settings.babyName || "Tucker";
+      document.getElementById("brandSubtitle").textContent = buildBrandSubtitle(summary);
+      document.getElementById("lastBottleHero").textContent = summary.lastBottleText || "No bottle logged";
+      document.getElementById("lastDiaperHero").textContent =
+        summary.lastDiaperText ? "Last diaper " + summary.lastDiaperText : "No diaper logged";
+      document.getElementById("sleepHero").textContent =
+        summary.sleeping ? "Currently sleeping" : formatSleep(summary.sleepMinutes) + " sleep today";
+      document.getElementById("ounceTotal").textContent = summary.ounces || 0;
+      document.getElementById("diaperTotal").textContent = summary.diaperTotal || 0;
+      document.getElementById("sleepTotal").textContent = formatSleep(summary.sleepMinutes);
 
-<div id="toast"></div>
+      const sleepTitle = document.getElementById("sleepActionTitle");
+      const sleepSubtitle = document.getElementById("sleepActionSubtitle");
+      const sleepIcon = document.getElementById("sleepIcon");
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+      if (summary.sleeping) {
+        sleepTitle.textContent = "Wake";
+        sleepSubtitle.textContent = "End the current sleep";
+        sleepIcon.textContent = "☀";
+      } else {
+        sleepTitle.textContent = "Sleep";
+        sleepSubtitle.textContent = "Start a sleep session";
+        sleepIcon.textContent = "☾";
+      }
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCEEU6dAjuLx7L8Pb19ImcpiP64VBl4CT4",
-  authDomain: "karttime-61665.firebaseapp.com",
-  databaseURL: "https://karttime-61665-default-rtdb.firebaseio.com",
-  projectId: "karttime-61665",
-  storageBucket: "karttime-61665.firebasestorage.app",
-  messagingSenderId: "519705541100",
-  appId: "1:519705541100:web:01c9d6659adf2e5b1168c9",
-};
+      renderTimeline();
+    }
 
-const fbApp = initializeApp(firebaseConfig);
-const db = getDatabase(fbApp);
+    function buildBrandSubtitle(summary) {
+      if (summary.bottles === 0) {
+        return "Ready for Tucker’s first feeding today.";
+      }
+      return (
+        summary.bottles + (summary.bottles === 1 ? " bottle" : " bottles") +
+        " and " + summary.diaperTotal + (summary.diaperTotal === 1 ? " diaper" : " diapers") +
+        " logged today."
+      );
+    }
 
-const state = {
-  mode: 'transponder', drivers: [], currentDriver: null, sessions: {},
-  timerInterval: null, sessionInterval: null,
-  gpsActive: false, finishLine: null, watchId: null, lastGPSTriggerTime: 0,
-  fbListeners: [],
-};
+    function renderTimeline() {
+      const timeline = document.getElementById("timeline");
+      if (!appData.recent || appData.recent.length === 0) {
+        timeline.innerHTML = '<div class="empty">Nothing logged yet.</div>';
+        return;
+      }
+      timeline.innerHTML = appData.recent.map(function(event) {
+        let detail = "";
+        if (event.amount !== "") {
+          detail = " · " + escapeHtml(event.amount) + " " + escapeHtml(event.unit);
+        }
+        let notes = "";
+        if (event.notes) {
+          notes = '<div class="timeline-notes">' + escapeHtml(event.notes) + '</div>';
+        }
+        return (
+          '<div class="timeline-item">' +
+            '<div class="timeline-time">' + escapeHtml(event.displayTime) + '</div>' +
+            '<div>' +
+              '<div class="timeline-title">' + escapeHtml(event.type) + detail + '</div>' +
+              notes +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
 
-function ms2str(ms) {
-  if (!ms && ms !== 0) return '—';
-  const m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000), cs = ms%1000;
-  return `${m}:${String(s).padStart(2,'0')}.${String(cs).padStart(3,'0')}`;
-}
-function elapsed(since) { return since ? Date.now()-since : 0; }
-function haversine(lat1,lng1,lat2,lng2) {
-  const R=6371000, dLat=(lat2-lat1)*Math.PI/180, dLng=(lng2-lng1)*Math.PI/180;
-  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-function toast(msg) {
-  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
-}
-function getSess(d) {
-  if (!state.sessions[d]) state.sessions[d]={laps:[],lapStart:null,sessionStart:null};
-  return state.sessions[d];
-}
-function bestLap(d) { const l=getSess(d).laps; return l.length?Math.min(...l.map(x=>x.ms)):null; }
-function fbKey(n) { return n.replace(/[^a-zA-Z0-9]/g,'_'); }
+    function openBottleSheet() {
+      openSheet(
+        '<h3 class="sheet-title">Bottle</h3>' +
+        '<p class="sheet-subtitle">How much did Tucker drink?</p>' +
+        '<div class="choice-grid">' +
+          bottleChoice(1) + bottleChoice(1.5) + bottleChoice(2) +
+          bottleChoice(2.5) + bottleChoice(3) + bottleChoice(3.5) +
+          bottleChoice(4) + bottleChoice(5) + bottleChoice(6) +
+        '</div>' +
+        '<input id="customBottleAmount" class="field" type="number" inputmode="decimal" step="0.25" min="0" placeholder="Custom amount">' +
+        '<button class="save-button" type="button" onclick="saveCustomBottle()">Save custom amount</button>'
+      );
+    }
 
-function pushToFirebase(d) {
-  const sess=getSess(d);
-  set(ref(db,`karttime/sessions/${fbKey(d)}`),{driver:d,laps:sess.laps,lapStart:sess.lapStart,updated:Date.now()})
-    .catch(e=>console.warn('FB write',e));
-}
+    function bottleChoice(amount) {
+      return (
+        '<button class="choice-button" type="button" onclick="saveBottle(' + amount + ')">' +
+        amount + ' oz</button>'
+      );
+    }
 
-function listenToDriver(d) {
-  const unsub=onValue(ref(db,`karttime/sessions/${fbKey(d)}`),snap=>{
-    const data=snap.val(); if(!data) return;
-    const local=getSess(d);
-    if((data.laps?.length||0)>local.laps.length) {
-      local.laps=data.laps||[]; local.lapStart=data.lapStart||Date.now();
-      if(!local.sessionStart) local.sessionStart=Date.now();
-      if(state.mode==='pitboard'&&d===state.currentDriver) {
-        updatePBDisplay();
-        const f=document.getElementById('pb-featured');
-        f.classList.add('lap-flash'); setTimeout(()=>f.classList.remove('lap-flash'),700);
+    function openDiaperSheet() {
+      openSheet(
+        '<h3 class="sheet-title">Diaper</h3>' +
+        '<p class="sheet-subtitle">Choose the diaper type.</p>' +
+        '<div class="choice-grid diaper-grid">' +
+          '<button class="choice-button" type="button" onclick="saveDiaper(\'Wet Diaper\')">◌ &nbsp; Wet diaper</button>' +
+          '<button class="choice-button" type="button" onclick="saveDiaper(\'Dirty Diaper\')">● &nbsp; Dirty diaper</button>' +
+          '<button class="choice-button" type="button" onclick="saveDiaper(\'Mixed Diaper\')">◉ &nbsp; Mixed diaper</button>' +
+        '</div>'
+      );
+    }
+
+    function openDetailSheet(type, unit, amountPlaceholder) {
+      const showAmount = type !== "Note";
+      openSheet(
+        '<h3 class="sheet-title">' + escapeHtml(type) + '</h3>' +
+        '<p class="sheet-subtitle">Add the details below.</p>' +
+        (
+          showAmount
+            ? '<input id="detailAmount" class="field" type="number" inputmode="decimal" step="0.1" placeholder="' +
+              escapeHtml(amountPlaceholder || "Amount") + '">'
+            : ""
+        ) +
+        '<input id="detailNotes" class="field" type="text" placeholder="' +
+        (
+          type === "Medicine" ? "Medicine name and dose" :
+          type === "Note" ? "Write a note" : "Optional notes"
+        ) +
+        '">' +
+        '<button class="save-button" type="button" onclick="saveDetail(\'' +
+        escapeJavaScript(type) + '\', \'' + escapeJavaScript(unit) + '\')">Save</button>'
+      );
+    }
+
+    function handleSleepAction() {
+      const type = appData.summary.sleeping ? "Wake Up" : "Sleep Start";
+      const event = makeOptimisticEvent(type, "", "", "");
+      applyOptimisticEvent(event);
+      sendEventToServer(event);
+    }
+
+    function saveBottle(amount) {
+      closeSheet();
+      const event = makeOptimisticEvent("Bottle", amount, appData.settings.bottleUnit || "oz", "");
+      applyOptimisticEvent(event);
+      sendEventToServer(event);
+    }
+
+    function saveCustomBottle() {
+      const field = document.getElementById("customBottleAmount");
+      const amount = Number(field.value);
+      if (!amount || amount <= 0) {
+        showToast("Enter a bottle amount.");
+        return;
+      }
+      saveBottle(amount);
+    }
+
+    function saveDiaper(type) {
+      closeSheet();
+      const event = makeOptimisticEvent(type, "", "", "");
+      applyOptimisticEvent(event);
+      sendEventToServer(event);
+    }
+
+    function saveDetail(type, unit) {
+      const amountField = document.getElementById("detailAmount");
+      const notesField = document.getElementById("detailNotes");
+      const amount = amountField ? amountField.value : "";
+      const notes = notesField ? notesField.value.trim() : "";
+
+      if (type === "Note" && !notes) {
+        showToast("Enter a note.");
+        return;
+      }
+      if ((type === "Temperature" || type === "Weight") && amount === "") {
+        showToast("Enter an amount.");
+        return;
+      }
+
+      closeSheet();
+      const event = makeOptimisticEvent(type, amount === "" ? "" : Number(amount), unit, notes);
+      applyOptimisticEvent(event);
+      sendEventToServer(event);
+    }
+
+    function makeOptimisticEvent(type, amount, unit, notes) {
+      const now = new Date();
+      return {
+        timestamp: now.toISOString(),
+        displayTime: now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+        displayDate: now.toLocaleDateString([], { month: "short", day: "numeric" }),
+        type: type,
+        amount: amount,
+        unit: unit,
+        notes: notes,
+        optimistic: true
+      };
+    }
+
+    function applyOptimisticEvent(event) {
+      appData.recent.unshift(event);
+      if (appData.recent.length > 30) {
+        appData.recent.pop();
+      }
+      const summary = appData.summary;
+
+      if (event.type === "Bottle") {
+        summary.bottles += 1;
+        summary.ounces = Math.round((Number(summary.ounces || 0) + Number(event.amount || 0)) * 100) / 100;
+        summary.lastBottleAt = event.timestamp;
+        summary.lastBottleText = "just now";
+      }
+      if (event.type === "Wet Diaper") {
+        summary.wet += 1;
+        summary.diaperTotal += 1;
+        summary.lastDiaperText = "just now";
+      }
+      if (event.type === "Dirty Diaper") {
+        summary.dirty += 1;
+        summary.diaperTotal += 1;
+        summary.lastDiaperText = "just now";
+      }
+      if (event.type === "Mixed Diaper") {
+        summary.mixed += 1;
+        summary.diaperTotal += 1;
+        summary.lastDiaperText = "just now";
+      }
+      if (event.type === "Sleep Start") {
+        summary.sleeping = true;
+        summary.sleepStartedAt = event.timestamp;
+      }
+      if (event.type === "Wake Up") {
+        if (summary.sleepStartedAt) {
+          const elapsed = Math.max(0, Math.round(
+            (new Date(event.timestamp).getTime() - new Date(summary.sleepStartedAt).getTime()) / 60000
+          ));
+          summary.sleepMinutes += elapsed;
+        }
+        summary.sleeping = false;
+        summary.sleepStartedAt = "";
+      }
+
+      renderApp();
+      saveLocalSnapshot();
+      showToast("Saved");
+    }
+
+    function sendEventToServer(event) {
+      savingCount += 1;
+      google.script.run
+        .withSuccessHandler(function(result) {
+          savingCount -= 1;
+          const matching = appData.recent.find(function(item) {
+            return item.optimistic && item.timestamp === event.timestamp;
+          });
+          if (matching) {
+            Object.assign(matching, result.event);
+            delete matching.optimistic;
+          }
+          saveLocalSnapshot();
+        })
+        .withFailureHandler(function(error) {
+          savingCount -= 1;
+          showToast("Save failed. Refreshing…");
+          refreshFromServer();
+          showError(error);
+        })
+        .logEvent({
+          type: event.type,
+          amount: event.amount,
+          unit: event.unit,
+          notes: event.notes
+        });
+    }
+
+    function undoLastEvent() {
+      if (!window.confirm("Remove the most recent event?")) {
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(function(result) {
+          appData.summary = result.summary;
+          appData.recent = result.recent;
+          renderApp();
+          saveLocalSnapshot();
+          showToast("Last event removed");
+        })
+        .withFailureHandler(function(error) {
+          showError(error);
+        })
+        .undoLastEvent();
+    }
+
+    function openSheet(html) {
+      document.getElementById("sheetContent").innerHTML = html;
+      document.getElementById("sheetBackdrop").classList.add("visible");
+    }
+
+    function closeSheet() {
+      document.getElementById("sheetBackdrop").classList.remove("visible");
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === "sheetBackdrop") {
+        closeSheet();
       }
     }
-  });
-  state.fbListeners.push(unsub);
-}
 
-function setConnected(screen,on) {
-  document.getElementById(`${screen}-dot`).className='status-dot'+(on?' connected':'');
-  const l=document.getElementById(screen==='tp'?'tp-status':'pb-status');
-  if(l) l.textContent=on?'Live':'Offline';
-}
-
-// SETUP
-let appMode='transponder', driverList=[];
-window.selectMode=m=>{
-  appMode=m;
-  document.getElementById('mode-tp').classList.toggle('active',m==='transponder');
-  document.getElementById('mode-pb').classList.toggle('active',m==='pitboard');
-};
-window.addDriver=()=>{
-  const inp=document.getElementById('new-driver'), name=inp.value.trim();
-  if(!name||driverList.includes(name)) return;
-  driverList.push(name); renderDriverList(); inp.value='';
-};
-window.removeDriver=name=>{ driverList=driverList.filter(d=>d!==name); renderDriverList(); };
-function renderDriverList() {
-  document.getElementById('driver-list').innerHTML=driverList.map(d=>
-    `<div style="display:flex;align-items:center;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid var(--border);">
-      <span style="font-size:1rem;">${d}</span>
-      <button onclick="removeDriver('${d}')" style="background:none;border:none;color:var(--accent2);cursor:pointer;font-size:1rem;">✕</button>
-    </div>`).join('');
-}
-document.getElementById('new-driver').addEventListener('keydown',e=>{ if(e.key==='Enter') window.addDriver(); });
-
-window.launch=()=>{
-  if(!driverList.length){toast('Add at least one driver');return;}
-  state.drivers=[...driverList]; state.currentDriver=driverList[0]; state.mode=appMode;
-  driverList.forEach(d=>{getSess(d);listenToDriver(d);});
-  document.getElementById('setup-screen').style.display='none';
-  if(appMode==='transponder') launchTransponder(); else launchPitBoard();
-};
-
-// TRANSPONDER
-function launchTransponder() {
-  document.getElementById('transponder-screen').style.display='flex';
-  document.getElementById('tp-driver').textContent=state.currentDriver.toUpperCase();
-  const sess=getSess(state.currentDriver);
-  if(!sess.lapStart) sess.lapStart=Date.now();
-  if(!sess.sessionStart) sess.sessionStart=Date.now();
-  clearInterval(state.timerInterval);
-  state.timerInterval=setInterval(()=>{
-    document.getElementById('tp-current-time').textContent=ms2str(elapsed(getSess(state.currentDriver).lapStart));
-  },50);
-  setConnected('tp',true);
-}
-
-window.recordLap=fromGPS=>{
-  const d=state.currentDriver, sess=getSess(d);
-  if(!sess.lapStart){sess.lapStart=Date.now();sess.sessionStart=Date.now();return;}
-  const ms=elapsed(sess.lapStart); if(ms<2000) return;
-  sess.laps.push({ms,ts:Date.now()}); sess.lapStart=Date.now();
-  const btn=document.getElementById('lap-btn');
-  btn.classList.add('flash'); setTimeout(()=>btn.classList.remove('flash'),350);
-  const best=bestLap(d);
-  document.getElementById('tp-last-lap').textContent=ms2str(ms);
-  document.getElementById('tp-best-lap').textContent=ms2str(best);
-  document.getElementById('tp-laps-done').textContent=sess.laps.length;
-  document.getElementById('tp-lap-num').textContent=sess.laps.length+1;
-  renderTPLapList(); pushToFirebase(d);
-  if(!fromGPS) toast(`Lap ${sess.laps.length}: ${ms2str(ms)}`);
-};
-
-function renderTPLapList() {
-  const d=state.currentDriver, laps=getSess(d).laps, best=bestLap(d);
-  const el=document.getElementById('tp-lap-list');
-  if(!laps.length){el.innerHTML='';return;}
-  el.innerHTML=[...laps].reverse().slice(0,8).map((l,ri)=>{
-    const i=laps.length-1-ri, isBest=l.ms===best;
-    const isSlow=laps.length>1&&l.ms===Math.max(...laps.map(x=>x.ms));
-    return `<div class="lap-row"><span class="lr-num">L${i+1}</span><span class="lr-time">${ms2str(l.ms)}</span>
-      ${isBest?'<span class="lr-badge best">BEST</span>':''}
-      ${isSlow&&!isBest?'<span class="lr-badge slow">SLOW</span>':''}</div>`;
-  }).join('');
-}
-
-window.selectDriverTP=()=>{
-  const d=prompt('Select driver:\n'+state.drivers.map((d,i)=>`${i+1}. ${d}`).join('\n'));
-  if(!d) return;
-  const idx=parseInt(d)-1;
-  if(state.drivers[idx]){
-    state.currentDriver=state.drivers[idx];
-    document.getElementById('tp-driver').textContent=state.currentDriver.toUpperCase();
-    document.getElementById('tp-lap-num').textContent=getSess(state.currentDriver).laps.length+1;
-    const sess=getSess(state.currentDriver);
-    if(!sess.lapStart) sess.lapStart=Date.now();
-    renderTPLapList(); toast(`Driver: ${state.currentDriver}`);
-  }
-};
-
-window.resetSession=()=>{
-  if(!confirm('Reset current driver session?')) return;
-  const d=state.currentDriver;
-  state.sessions[d]={laps:[],lapStart:Date.now(),sessionStart:Date.now()};
-  ['tp-last-lap','tp-best-lap'].forEach(id=>document.getElementById(id).textContent='—');
-  document.getElementById('tp-laps-done').textContent='0';
-  document.getElementById('tp-lap-num').textContent='1';
-  renderTPLapList(); pushToFirebase(d); toast('Session reset');
-};
-
-// GPS
-window.toggleGPS=()=>{ if(!state.gpsActive) document.getElementById('gps-overlay').classList.remove('hidden'); else disableGPS(); };
-window.setGPSFinishLine=()=>{
-  document.getElementById('gps-overlay').classList.add('hidden');
-  document.getElementById('gps-status-text').textContent='Getting GPS fix…';
-  if(!navigator.geolocation){toast('GPS not available');return;}
-  navigator.geolocation.getCurrentPosition(pos=>{
-    state.finishLine={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    state.gpsActive=true;
-    document.getElementById('gps-toggle-btn').textContent='Disable GPS';
-    document.getElementById('gps-toggle-btn').classList.add('active');
-    document.getElementById('gps-status-text').textContent=`Finish line set (±${Math.round(pos.coords.accuracy)}m)`;
-    toast('Finish line set! GPS active.');
-    if(state.watchId) navigator.geolocation.clearWatch(state.watchId);
-    state.watchId=navigator.geolocation.watchPosition(pos=>{
-      if(!state.finishLine||!state.gpsActive) return;
-      const dist=haversine(pos.coords.latitude,pos.coords.longitude,state.finishLine.lat,state.finishLine.lng);
-      const now=Date.now();
-      if(dist<8&&(now-state.lastGPSTriggerTime)>4000){
-        state.lastGPSTriggerTime=now; window.recordLap(true); toast('🏁 GPS Lap!');
+    function formatSleep(minutes) {
+      const total = Number(minutes || 0);
+      if (total < 60) {
+        return total + "m";
       }
-      document.getElementById('gps-status-text').textContent=`GPS active — ${Math.round(dist)}m from line`;
-    },()=>{},{enableHighAccuracy:true,maximumAge:0});
-  },err=>{toast('GPS error: '+err.message);},{enableHighAccuracy:true});
-};
-function disableGPS(){
-  state.gpsActive=false;
-  if(state.watchId){navigator.geolocation.clearWatch(state.watchId);state.watchId=null;}
-  document.getElementById('gps-toggle-btn').textContent='Enable GPS';
-  document.getElementById('gps-toggle-btn').classList.remove('active');
-  document.getElementById('gps-status-text').textContent='GPS not active';
-}
-window.closeGPSOverlay=()=>document.getElementById('gps-overlay').classList.add('hidden');
+      const hours = Math.floor(total / 60);
+      const mins = total % 60;
+      return mins ? hours + "h " + mins + "m" : hours + "h";
+    }
 
-// PIT BOARD
-function launchPitBoard() {
-  document.getElementById('pitboard-screen').style.display='flex';
-  renderDriverPills(); setConnected('pb',true);
-  const sess=getSess(state.currentDriver);
-  if(!sess.sessionStart) sess.sessionStart=Date.now();
-  clearInterval(state.sessionInterval);
-  state.sessionInterval=setInterval(()=>{
-    const e=elapsed(getSess(state.currentDriver).sessionStart||Date.now());
-    document.getElementById('pb-session-time').textContent=`${Math.floor(e/60000)}:${String(Math.floor((e%60000)/1000)).padStart(2,'0')}`;
-  },1000);
-  updatePBDisplay();
-}
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      window.clearTimeout(window.toastTimer);
+      window.toastTimer = window.setTimeout(function() {
+        toast.classList.add("hidden");
+      }, 1900);
+    }
 
-function renderDriverPills() {
-  document.getElementById('pb-driver-pills').innerHTML=state.drivers.map(d=>
-    `<button class="driver-pill ${d===state.currentDriver?'active':''}" onclick="pbSetDriver('${d}')">${d}</button>`).join('');
-}
+    function showError(error) {
+      const message = error && error.message ? error.message : String(error || "Something went wrong.");
+      showToast(message);
+    }
 
-window.pbSetDriver=d=>{ state.currentDriver=d; renderDriverPills(); updatePBDisplay(); };
+    function saveLocalSnapshot() {
+      try {
+        localStorage.setItem("tucker-app-data", JSON.stringify(appData));
+      } catch (error) {}
+    }
 
-function updatePBDisplay() {
-  const d=state.currentDriver, sess=getSess(d), laps=sess.laps, best=bestLap(d);
-  document.getElementById('pb-lap-num').textContent=laps.length+1;
-  document.getElementById('pb-driver-name').textContent=d.toUpperCase();
-  document.getElementById('pb-last').textContent=laps.length?ms2str(laps[laps.length-1].ms):'—';
-  document.getElementById('pb-best').textContent=best?ms2str(best):'—';
-  const chips=document.getElementById('pb-lap-chips');
-  if(!laps.length){chips.innerHTML='<span style="font-size:0.75rem;color:var(--muted);letter-spacing:0.1em;">No laps yet</span>';return;}
-  chips.innerHTML=[...laps].reverse().map((l,ri)=>{
-    const i=laps.length-1-ri;
-    return `<div class="pb-lap-chip ${l.ms===best?'best':''}"><span class="chip-lap">L${i+1}</span>${ms2str(l.ms)}</div>`;
-  }).join('');
-}
+    function loadLocalSnapshot() {
+      try {
+        const cached = localStorage.getItem("tucker-app-data");
+        if (cached) {
+          appData = JSON.parse(cached);
+          renderApp();
+        }
+      } catch (error) {}
+    }
 
-setInterval(()=>{
-  if(document.getElementById('pitboard-screen').style.display==='none'||!state.currentDriver) return;
-  const sess=getSess(state.currentDriver), e=elapsed(sess.lapStart), best=bestLap(state.currentDriver);
-  const el=document.getElementById('pb-current');
-  el.textContent=ms2str(e);
-  if(!best||!sess.laps.length) el.className='pb-cell-value huge yellow';
-  else if(e<best) el.className='pb-cell-value huge green';
-  else if(e>best*1.05) el.className='pb-cell-value huge red';
-  else el.className='pb-cell-value huge yellow';
-},50);
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? "" : value).replace(
+        /[&<>"']/g,
+        function(character) {
+          const replacements = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#039;"
+          };
+          return replacements[character];
+        }
+      );
+    }
 
-window.pbManualLap=()=>{
-  const d=state.currentDriver, sess=getSess(d);
-  if(!sess.lapStart){sess.lapStart=Date.now();sess.sessionStart=Date.now();return;}
-  const ms=elapsed(sess.lapStart); if(ms<1000) return;
-  sess.laps.push({ms,ts:Date.now()}); sess.lapStart=Date.now();
-  updatePBDisplay(); pushToFirebase(d); toast(`Manual lap: ${ms2str(ms)}`);
-  const f=document.getElementById('pb-featured');
-  f.classList.add('lap-flash'); setTimeout(()=>f.classList.remove('lap-flash'),700);
-};
+    function escapeJavaScript(value) {
+      return String(value || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
 
-window.pbSelectDriver=()=>{
-  const d=prompt('Select driver:\n'+state.drivers.map((d,i)=>`${i+1}. ${d}`).join('\n'));
-  if(!d) return; const idx=parseInt(d)-1;
-  if(state.drivers[idx]) window.pbSetDriver(state.drivers[idx]);
-};
+    document.getElementById("todayLabel").textContent =
+      new Date().toLocaleDateString([], { month: "long", day: "numeric" });
 
-window.goSetup=()=>{
-  clearInterval(state.timerInterval); clearInterval(state.sessionInterval);
-  state.fbListeners.forEach(u=>u()); state.fbListeners.length=0;
-  ['pitboard-screen','transponder-screen'].forEach(id=>document.getElementById(id).style.display='none');
-  document.getElementById('setup-screen').style.display='flex';
-};
-</script>
-
+    loadLocalSnapshot();
+    refreshFromServer();
+  </script>
 </body>
 </html>
